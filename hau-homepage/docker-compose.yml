@@ -1,0 +1,84 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      # <app-id>_<service>_1
+      APP_HOST: hau-homepage_web_1
+      APP_PORT: 8080
+
+  web:
+    # 공식 Caddy 이미지 (amd64·arm64 포함 멀티아키 인덱스 다이제스트로 고정)
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: on-failure
+    user: "1000:1000"
+    read_only: true
+    environment:
+      XDG_CONFIG_HOME: /tmp/config
+      XDG_DATA_HOME: /tmp/data
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      # Caddyfile.template 이 설치·업데이트 때마다 Caddyfile 로 렌더링됨
+      - ${APP_DATA_DIR}/Caddyfile:/etc/caddy/Caddyfile:ro
+      # sync 가 GitHub 에서 받아온 완성된 사이트
+      - ${APP_DATA_DIR}/data/site:/srv:ro
+
+  sync:
+    # GitHub 저장소의 site 브랜치(Actions 가 빌드한 결과물)를 주기적으로 받아옴
+    image: alpine/git:v2.56.1@sha256:e4b3f90659bd0bb4f68a3ebbefe976ec5d7b65e9299ec7f11448ecb876b719ec
+    restart: on-failure
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /tmp
+      SITE_BRANCH: site
+      SYNC_INTERVAL: "60"
+      # SITE_REPO, GITHUB_TOKEN 은 앱 설정 → Advanced → Environment variables 에서 입력
+    volumes:
+      - ${APP_DATA_DIR}/data/site:/site
+      - ${APP_DATA_DIR}/data/git:/git
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -u
+        REPO="$${SITE_REPO:-}"
+        BRANCH="$${SITE_BRANCH:-site}"
+        WAIT="$${SYNC_INTERVAL:-60}"
+        [ -f /git/HEAD ] || git init -q --bare /git
+        echo "[sync] start: repo=$$REPO branch=$$BRANCH every $${WAIT}s"
+        while true; do
+          if [ -z "$$REPO" ] || [ -z "$${GITHUB_TOKEN:-}" ]; then
+            echo "[sync] set SITE_REPO and GITHUB_TOKEN in the app settings"
+            sleep "$$WAIT"; continue
+          fi
+          AUTH=$$(printf 'x-access-token:%s' "$$GITHUB_TOKEN" | base64 | tr -d '\n')
+          if git --git-dir=/git -c http.extraHeader="Authorization: Basic $$AUTH" fetch -q --depth 1 --no-tags "https://github.com/$$REPO.git" "+refs/heads/$$BRANCH:refs/heads/$$BRANCH"; then
+            NEW=$$(git --git-dir=/git rev-parse "refs/heads/$$BRANCH")
+            OLD=$$(cat /git/DEPLOYED 2>/dev/null || true)
+            if [ "$$NEW" != "$$OLD" ]; then
+              git --git-dir=/git symbolic-ref HEAD "refs/heads/$$BRANCH"
+              if git --git-dir=/git --work-tree=/site reset -q --hard "refs/heads/$$BRANCH" && git --git-dir=/git --work-tree=/site clean -q -f -d -x; then
+                echo "$$NEW" > /git/DEPLOYED
+                git --git-dir=/git reflog expire --expire=now --all
+                git --git-dir=/git gc -q --prune=now
+                echo "[sync] deployed $$NEW"
+              else
+                echo "[sync] failed to update files"
+              fi
+            fi
+          else
+            echo "[sync] fetch failed: check token, SITE_REPO and that the $$BRANCH branch exists"
+          fi
+          sleep "$$WAIT"
+        done

@@ -1,0 +1,45 @@
+manifestVersion: 1
+id: hau-homepage
+name: My Homepage
+tagline: 내 포트폴리오·블로그를 이 Umbrel에서 서비스
+category: developer
+version: "1.1.0"
+port: 4728
+description: >-
+  Astro로 만든 내 홈페이지를 Caddy 웹서버로 서비스합니다.
+  /admin 관리 화면에서 글을 저장하면 GitHub Actions가 사이트를 빌드하고,
+  이 앱이 1분마다 새 버전을 받아와 자동으로 반영합니다.
+
+
+  처음 설정: 앱 설정 → Advanced → Environment variables 에서
+  SITE_REPO(예: DS4HOW/homepage)와 GITHUB_TOKEN(이 저장소 Contents 읽기 전용 토큰)을 입력하세요.
+
+
+  외부 공개: Cloudflare Tunnel 앱에서 Service URL을 http://hau-homepage_web_1:8080 으로 지정하세요.
+  Umbrel 대시보드에서 이 앱을 여는 주소는 Umbrel 로그인으로 보호됩니다.
+developer: ハウ
+website: https://example.com
+submitter: ハウ
+submission: https://github.com/getumbrel/umbrel-community-app-store
+repo: https://github.com/caddyserver/caddy
+support: https://caddy.community
+gallery: []
+releaseNotes: >-
+  GitHub에서 완성된 사이트를 자동으로 받아오는 sync 추가. /admin 관리 화면 지원.
+dependencies: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+environment:
+  - name: SITE_REPO
+    services:
+      - sync
+    default: DS4HOW/homepage
+    note: 사이트 소스가 있는 GitHub 저장소 (소유자/이름)
+  - name: GITHUB_TOKEN
+    services:
+      - sync
+    default: ""
+    note: >-
+      이 저장소 하나에 Contents 읽기(Read-only) 권한만 준 GitHub fine-grained 토큰.
+      만료되면 새로 만들어 여기에 붙여넣으세요.

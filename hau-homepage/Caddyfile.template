@@ -41,7 +41,7 @@
 	@nosite not file /index.html
 	handle @nosite {
 		header Content-Type "text/html; charset=utf-8"
-		respond "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>준비 중</title><body style='font-family:system-ui,sans-serif;background:#EEF0F6;color:#111827;display:grid;place-items:center;min-height:100vh;margin:0'><div style='background:#fff;border-radius:28px;padding:40px;max-width:480px'><h1 style='margin:0 0 12px'>홈페이지 준비 중</h1><p style='color:#5B6275;line-height:1.7;margin:0'>앱 설정에서 Site files 폴더를 고르고, 빌드한 dist 폴더의 내용물을 그 폴더에 올려주세요.</p></div></body>" 503
+		respond "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><title>준비 중</title><body style='font-family:system-ui,sans-serif;background:#EEF0F6;color:#111827;display:grid;place-items:center;min-height:100vh;margin:0'><div style='background:#fff;border-radius:28px;padding:40px;max-width:480px'><h1 style='margin:0 0 12px'>홈페이지 준비 중</h1><p style='color:#5B6275;line-height:1.7;margin:0'>GitHub에서 사이트를 받아오는 중이에요. 1~2분 뒤 새로고침해 보세요. 계속 이 화면이면 앱 설정 → Advanced → Environment variables 의 GITHUB_TOKEN(읽기 전용 토큰)과 SITE_REPO를 확인하세요.</p></div></body>" 503
 	}
 
 	handle {

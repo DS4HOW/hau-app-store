@@ -3,7 +3,7 @@ id: hau-homepage
 name: My Homepage
 tagline: 내 포트폴리오·블로그를 이 Umbrel에서 서비스
 category: developer
-version: "1.1.0"
+version: "1.1.1"
 port: 4728
 description: >-
   Astro로 만든 내 홈페이지를 Caddy 웹서버로 서비스합니다.
@@ -25,6 +25,9 @@ repo: https://github.com/caddyserver/caddy
 support: https://caddy.community
 gallery: []
 releaseNotes: >-
+  준비 중 안내 문구를 토큰 설정 안내로 수정.
+
+
   GitHub에서 완성된 사이트를 자동으로 받아오는 sync 추가. /admin 관리 화면 지원.
 dependencies: []
 path: ""

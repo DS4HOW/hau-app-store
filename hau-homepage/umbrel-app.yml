@@ -3,7 +3,7 @@ id: hau-homepage
 name: My Homepage
 tagline: 내 포트폴리오·블로그를 이 Umbrel에서 서비스
 category: developer
-version: "1.1.1"
+version: "1.1.2"
 port: 4728
 description: >-
   Astro로 만든 내 홈페이지를 Caddy 웹서버로 서비스합니다.
@@ -12,7 +12,7 @@ description: >-
 
 
   처음 설정: 앱 설정 → Advanced → Environment variables 에서
-  SITE_REPO(예: DS4HOW/homepage)와 GITHUB_TOKEN(이 저장소 Contents 읽기 전용 토큰)을 입력하세요.
+  GITHUB_TOKEN(DS4HOW/homepage 저장소 Contents 읽기 전용 토큰)을 입력하세요. 다른 저장소를 쓸 때만 SITE_REPO를 바꾸세요.
 
 
   외부 공개: Cloudflare Tunnel 앱에서 Service URL을 http://hau-homepage_web_1:8080 으로 지정하세요.
@@ -25,6 +25,9 @@ repo: https://github.com/caddyserver/caddy
 support: https://caddy.community
 gallery: []
 releaseNotes: >-
+  SITE_REPO 기본값이 실제로 적용되지 않던 문제 수정 (이제 GITHUB_TOKEN만 넣으면 됩니다).
+
+
   준비 중 안내 문구를 토큰 설정 안내로 수정.
 
 

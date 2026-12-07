@@ -42,9 +42,11 @@ services:
       - no-new-privileges:true
     environment:
       HOME: /tmp
+      SITE_REPO: DS4HOW/homepage
       SITE_BRANCH: site
       SYNC_INTERVAL: "60"
-      # SITE_REPO, GITHUB_TOKEN 은 앱 설정 → Advanced → Environment variables 에서 입력
+      # GITHUB_TOKEN 은 앱 설정 → Advanced → Environment variables 에서 입력
+      # (Umbrel은 manifest 의 default 를 실제로 넣어주지 않으므로 SITE_REPO 기본값은 여기서 지정)
     volumes:
       - ${APP_DATA_DIR}/data/site:/site
       - ${APP_DATA_DIR}/data/git:/git
@@ -52,7 +54,7 @@ services:
     command:
       - |
         set -u
-        REPO="$${SITE_REPO:-}"
+        REPO="$${SITE_REPO:-DS4HOW/homepage}"
         BRANCH="$${SITE_BRANCH:-site}"
         WAIT="$${SYNC_INTERVAL:-60}"
         [ -f /git/HEAD ] || git init -q --bare /git

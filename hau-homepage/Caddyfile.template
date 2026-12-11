@@ -19,7 +19,7 @@
 
 	# 사이트용 보안 정책 (/admin 은 GitHub API 접속이 필요해 따로)
 	@site not path /admin /admin/*
-	header @site Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"
+	header @site Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self'; frame-src https://www.youtube-nocookie.com https://open.spotify.com; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"
 	@admin path /admin /admin/*
 	header @admin {
 		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' blob: data: https://*.githubusercontent.com; media-src 'self' blob:; frame-src 'self' blob: https://www.youtube-nocookie.com; worker-src 'self' blob:; manifest-src 'self' blob:; connect-src 'self' blob: data: https://api.github.com https://*.githubusercontent.com https://unpkg.com https://www.githubstatus.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"

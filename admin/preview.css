@@ -1,0 +1,22 @@
+/* 편집기 오른쪽 미리보기에서도 사이트와 비슷하게 보이도록 */
+body { font-family: 'Noto Sans KR', system-ui, sans-serif; line-height: 1.85; color: #111827; }
+img, video { max-width: 100%; height: auto; border-radius: 14px; }
+.fmt { margin: 0 0 1.2em; }
+.fmt[data-align='center'] { text-align: center; }
+.fmt[data-align='right'] { text-align: right; }
+.fmt[data-align='justify'] { text-align: justify; }
+.fmt[data-font='serif'] { font-family: 'Noto Serif KR', 'Nanum Myeongjo', serif; }
+.fmt[data-font='hand'] { font-family: 'Nanum Pen Script', cursive; font-size: 1.35em; }
+.fmt[data-font='mono'] { font-family: ui-monospace, Consolas, monospace; font-size: .92em; }
+.fmt[data-size='sm'] { font-size: .88em; }
+.fmt[data-size='lg'] { font-size: 1.2em; }
+.fmt[data-size='xl'] { font-size: 1.5em; font-weight: 700; }
+.fmt[data-lh='tight'] { line-height: 1.45; }
+.fmt[data-lh='wide'] { line-height: 2.15; }
+.fmt[data-lh='wider'] { line-height: 2.6; }
+.video { position: relative; aspect-ratio: 16 / 9; margin: 0 0 1em; }
+.video iframe, .map iframe { width: 100%; height: 100%; border: 0; border-radius: 14px; }
+.map iframe { aspect-ratio: 16 / 9; height: auto; }
+.caption, figcaption { text-align: center; font-size: 14px; color: #6b7280; }
+pre { background: #0f172a; color: #e5e7eb; padding: 16px; border-radius: 14px; overflow: auto; }
+table { border-collapse: collapse; } td, th { border: 1px solid #e5e7eb; padding: 6px 10px; }

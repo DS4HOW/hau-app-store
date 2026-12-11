@@ -1,0 +1,144 @@
+# Sveltia CMS 설정 — https://sveltiacms.app/docs/frameworks/astro
+# 로그인: "Sign In with Token" → GitHub 토큰(Contents 읽기·쓰기) 붙여넣기
+backend:
+  name: github
+  repo: DS4HOW/homepage
+  branch: main
+  commit_messages:
+    create: '새 글: {{slug}}'
+    update: '수정: {{slug}}'
+    delete: '삭제: {{slug}}'
+    uploadMedia: '사진 올림: {{path}}'
+    deleteMedia: '사진 삭제: {{path}}'
+
+site_url: http://192.168.0.4:4728
+display_url: http://192.168.0.4:4728
+logo:
+  src: ../favicon.svg
+
+# 컬렉션에 지정하지 않은 사진은 여기로 (프로필 사진 등)
+media_folder: /src/assets
+
+output:
+  omit_empty_optional_fields: true
+
+slug:
+  encoding: unicode
+  clean_accents: false
+
+collections:
+  - name: blog
+    label: 블로그
+    label_singular: 글
+    description: 글 하나 = 폴더 하나. 사진은 글과 같은 폴더에 저장되고 자동으로 최적화돼요.
+    folder: /src/content/blog
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    create: true
+    delete: true
+    slug: '{{year}}-{{month}}-{{day}}-{{title}}'
+    summary: '{{pubDate | date("YYYY.MM.DD")}} · {{title}}{{draft | ternary(" (초안)", "")}}'
+    sortable_fields:
+      fields: [pubDate, title]
+      default: { field: pubDate, direction: descending }
+    fields:
+      - { name: title, label: 제목, widget: string }
+      - { name: description, label: 한 줄 요약, widget: string, hint: 글 목록과 검색 결과에 보여요. }
+      - { name: pubDate, label: 작성일, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - { name: updatedDate, label: 수정일, widget: datetime, time_format: false, format: YYYY-MM-DD, required: false }
+      - { name: tags, label: 태그, widget: list, required: false, hint: 쉼표로 구분 }
+      - { name: draft, label: '임시저장 (켜 두면 저장해도 사이트에 안 보여요)', widget: boolean, default: false, required: false, hint: '다 쓰면 끄고 저장하세요. 쓰는 중에는 브라우저에도 자동 백업돼요.' }
+      - name: body
+        label: 본문
+        widget: markdown
+        hint: '위쪽 도구 막대: 굵게·기울임·취소선·제목·목록·링크 / 오른쪽 버튼: 문단 서식(글꼴·정렬·크기·줄 간격), 유튜브, 영상, 지도 / + 메뉴: 사진, 코드, 표, 구분선. 쓰는 동안 자동 백업돼요.'
+        buttons: [bold, italic, strikethrough, code, link, heading-two, heading-three, heading-four, quote, bulleted-list, numbered-list, task-list]
+        editor_components: [image, code-block, table, hr, fmt, youtube, video, map]
+        allow_nested_components: exclude_self
+
+  - name: projects
+    label: 포트폴리오
+    label_singular: 프로젝트
+    description: order 가 1인 프로젝트가 첫 화면의 큰 카드에 나와요.
+    folder: /src/content/projects
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    create: true
+    delete: true
+    slug: '{{title}}'
+    summary: '{{order}}. {{title}}'
+    sortable_fields:
+      fields: [order, title]
+      default: { field: order, direction: ascending }
+    fields:
+      - { name: title, label: 프로젝트 이름, widget: string }
+      - { name: category, label: 분류, widget: string, hint: '예: 판소리 공연, 웹사이트, 번역' }
+      - { name: summary, label: 한두 줄 설명, widget: string }
+      - { name: cover, label: 대표 이미지, widget: image, required: false }
+      - { name: coverAlt, label: 대표 이미지 설명, widget: string, required: false, hint: 사진을 못 보는 사람을 위한 설명 }
+      - { name: order, label: 순서, widget: number, value_type: int, default: 100 }
+      - { name: date, label: 날짜, widget: datetime, time_format: false, format: YYYY-MM-DD, required: false }
+      - name: links
+        label: 링크
+        widget: list
+        required: false
+        fields:
+          - { name: label, label: 이름, widget: string }
+          - { name: href, label: 주소, widget: string }
+      - { name: draft, label: 숨기기, widget: boolean, default: false, required: false }
+      - name: body
+        label: 자세한 설명
+        widget: markdown
+        buttons: [bold, italic, strikethrough, code, link, heading-two, heading-three, heading-four, quote, bulleted-list, numbered-list, task-list]
+        editor_components: [image, code-block, table, hr, fmt, youtube, video, map]
+        allow_nested_components: exclude_self
+
+  - name: pages
+    label: 사이트 설정 · 소개
+    files:
+      - name: site
+        label: 사이트 설정 (이름 · 소개 · 연락처 · 색)
+        file: /src/data/site.json
+        fields:
+          - { name: url, label: 사이트 주소, widget: string, hint: '예: https://내도메인.com (끝에 / 없이)' }
+          - { name: name, label: 이름, widget: string }
+          - { name: identity, label: 이름 옆 수식어, widget: string }
+          - { name: greeting, label: 인사말, widget: string, default: 안녕하세요 }
+          - { name: intro, label: 자기소개 (2~3줄), widget: text }
+          - { name: description, label: 검색엔진용 설명, widget: string }
+          - { name: photo, label: 프로필 사진, widget: image, required: false }
+          - { name: photoAlt, label: 프로필 사진 설명, widget: string, required: false }
+          - { name: email, label: 연락 메일, widget: string }
+          - { name: tags, label: 도구 · 관심사, widget: list }
+          - name: links
+            label: 외부 링크
+            widget: list
+            required: false
+            fields:
+              - { name: label, label: 이름, widget: string }
+              - { name: href, label: 주소, widget: string }
+          - { name: accent, label: 강조색, widget: color, default: '#4F46E5' }
+          - name: music
+            label: 음악 플레이어 (Spotify)
+            widget: object
+            required: false
+            fields:
+              - { name: title, label: 플레이어 제목, widget: string, required: false, default: 요즘 듣는 J-POP }
+              - { name: youtube, label: YouTube 플레이리스트 링크, widget: string, required: false, hint: '전체 플리 바로가기 버튼에 쓰여요 (영상은 사이트에 넣지 않음)' }
+              - { name: youtubeLabel, label: YouTube 플리 이름, widget: string, required: false }
+              - name: tracks
+                label: 곡 목록 (Spotify)
+                widget: list
+                required: false
+                fields:
+                  - { name: title, label: 곡 제목, widget: string }
+                  - { name: artist, label: 가수, widget: string, required: false }
+                  - { name: spotify, label: Spotify 곡 링크, widget: string, hint: 'Spotify에서 곡 → 공유 → 링크 복사' }
+              - { name: spotify, label: Spotify 플레이리스트 링크 (선택), widget: string, required: false, hint: '곡 목록 대신 플레이리스트 하나를 통째로 넣을 때' }
+      - name: about
+        label: 소개 페이지 본문
+        file: /src/content/about.md
+        fields:
+          - { name: body, label: 본문, widget: markdown }

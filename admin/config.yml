@@ -127,18 +127,29 @@ collections:
             widget: object
             required: false
             fields:
-              - { name: title, label: 플레이어 제목, widget: string, required: false, default: 요즘 듣는 J-POP }
-              - { name: youtube, label: YouTube 플레이리스트 링크, widget: string, required: false, hint: '전체 플리 바로가기 버튼에 쓰여요 (영상은 사이트에 넣지 않음)' }
-              - { name: youtubeLabel, label: YouTube 플리 이름, widget: string, required: false }
-              - name: tracks
-                label: 곡 목록 (Deezer)
+              - { name: title, label: 플레이어 제목, widget: string, required: false, default: 요즘 듣는 음악 }
+              - name: playlists
+                label: 재생목록
+                label_singular: 재생목록
                 widget: list
                 required: false
+                hint: 재생목록이 두 개 이상이면 플레이어 위쪽에 탭으로 나와요.
+                summary: '{{fields.name}}'
                 fields:
-                  - { name: title, label: 곡 제목, widget: string }
-                  - { name: artist, label: 가수, widget: string, required: false }
-                  - { name: deezer, label: Deezer 곡 링크, widget: string, hint: 'deezer.com에서 곡 → 공유 → 링크 복사 (예: https://www.deezer.com/track/123)' }
-                  - { name: youtube, label: YouTube 원본 영상 (선택), widget: string, required: false }
+                  - { name: name, label: 탭 이름, widget: string, hint: '예: J-POP, 클래식 분위기' }
+                  - { name: youtube, label: YouTube 플레이리스트 링크, widget: string, required: false, hint: '전체 플리 바로가기 버튼에 쓰여요 (영상은 사이트에 넣지 않음)' }
+                  - { name: youtubeLabel, label: YouTube 플리 이름, widget: string, required: false }
+                  - name: tracks
+                    label: 곡 목록 (Deezer)
+                    label_singular: 곡
+                    widget: list
+                    required: false
+                    summary: '{{fields.title}} · {{fields.artist}}'
+                    fields:
+                      - { name: title, label: 곡 제목, widget: string }
+                      - { name: artist, label: 가수, widget: string, required: false }
+                      - { name: deezer, label: Deezer 곡 링크, widget: string, hint: 'deezer.com에서 곡 → 공유 → 링크 복사 (예: https://www.deezer.com/track/123)' }
+                      - { name: youtube, label: YouTube 원본 영상 (선택), widget: string, required: false }
               - { name: deezer, label: Deezer 플레이리스트 링크 (선택), widget: string, required: false, hint: '곡 목록 대신 플레이리스트 하나를 통째로 넣을 때' }
       - name: about
         label: 소개 페이지 본문

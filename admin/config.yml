@@ -121,7 +121,7 @@ collections:
               - { name: href, label: 주소, widget: string }
           - { name: accent, label: 강조색, widget: color, default: '#4F46E5' }
           - name: music
-            label: 음악 플레이어 (Spotify)
+            label: 음악 플레이어 (Deezer)
             widget: object
             required: false
             fields:
@@ -129,14 +129,15 @@ collections:
               - { name: youtube, label: YouTube 플레이리스트 링크, widget: string, required: false, hint: '전체 플리 바로가기 버튼에 쓰여요 (영상은 사이트에 넣지 않음)' }
               - { name: youtubeLabel, label: YouTube 플리 이름, widget: string, required: false }
               - name: tracks
-                label: 곡 목록 (Spotify)
+                label: 곡 목록 (Deezer)
                 widget: list
                 required: false
                 fields:
                   - { name: title, label: 곡 제목, widget: string }
                   - { name: artist, label: 가수, widget: string, required: false }
-                  - { name: spotify, label: Spotify 곡 링크, widget: string, hint: 'Spotify에서 곡 → 공유 → 링크 복사' }
-              - { name: spotify, label: Spotify 플레이리스트 링크 (선택), widget: string, required: false, hint: '곡 목록 대신 플레이리스트 하나를 통째로 넣을 때' }
+                  - { name: deezer, label: Deezer 곡 링크, widget: string, hint: 'deezer.com에서 곡 → 공유 → 링크 복사 (예: https://www.deezer.com/track/123)' }
+                  - { name: youtube, label: YouTube 원본 영상 (선택), widget: string, required: false }
+              - { name: deezer, label: Deezer 플레이리스트 링크 (선택), widget: string, required: false, hint: '곡 목록 대신 플레이리스트 하나를 통째로 넣을 때' }
       - name: about
         label: 소개 페이지 본문
         file: /src/content/about.md

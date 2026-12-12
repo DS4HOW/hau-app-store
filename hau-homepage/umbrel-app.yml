@@ -3,7 +3,7 @@ id: hau-homepage
 name: My Homepage
 tagline: 내 포트폴리오·블로그를 이 Umbrel에서 서비스
 category: developer
-version: "1.1.5"
+version: "1.1.6"
 port: 4728
 description: >-
   Astro로 만든 내 홈페이지를 Caddy 웹서버로 서비스합니다.
@@ -25,6 +25,9 @@ repo: https://github.com/caddyserver/caddy
 support: https://caddy.community
 gallery: []
 releaseNotes: >-
+  음악 플레이어에서 SoundCloud 공식 곡 재생 허용 (보안 정책에 w.soundcloud.com 추가). 이 곡들은 음량 조절이 돼요.
+
+
   음악 플레이어를 Deezer로 바꿈 (보안 정책에 widget.deezer.com 추가).
 
 

@@ -4,6 +4,8 @@ backend:
   name: github
   repo: DS4HOW/homepage
   branch: main
+  # GitHub 로그인(OAuth)은 따로 인증 서버가 필요해서 끄고, 토큰 로그인만 씀
+  auth_methods: [token]
   commit_messages:
     create: '새 글: {{slug}}'
     update: '수정: {{slug}}'
@@ -11,8 +13,8 @@ backend:
     uploadMedia: '사진 올림: {{path}}'
     deleteMedia: '사진 삭제: {{path}}'
 
-site_url: http://192.168.0.4:4728
-display_url: http://192.168.0.4:4728
+site_url: https://kanghaesol.com
+display_url: https://kanghaesol.com
 logo:
   src: ../favicon.svg
 

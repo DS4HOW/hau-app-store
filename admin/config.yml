@@ -123,7 +123,7 @@ collections:
               - { name: href, label: 주소, widget: string }
           - { name: accent, label: 강조색, widget: color, default: '#4F46E5' }
           - name: music
-            label: 음악 플레이어 (Deezer)
+            label: 음악 플레이어 (Deezer · SoundCloud)
             widget: object
             required: false
             fields:
@@ -140,7 +140,7 @@ collections:
                   - { name: youtube, label: YouTube 플레이리스트 링크, widget: string, required: false, hint: '전체 플리 바로가기 버튼에 쓰여요 (영상은 사이트에 넣지 않음)' }
                   - { name: youtubeLabel, label: YouTube 플리 이름, widget: string, required: false }
                   - name: tracks
-                    label: 곡 목록 (Deezer)
+                    label: 곡 목록
                     label_singular: 곡
                     widget: list
                     required: false
@@ -148,7 +148,8 @@ collections:
                     fields:
                       - { name: title, label: 곡 제목, widget: string }
                       - { name: artist, label: 가수, widget: string, required: false }
-                      - { name: deezer, label: Deezer 곡 링크, widget: string, hint: 'deezer.com에서 곡 → 공유 → 링크 복사 (예: https://www.deezer.com/track/123)' }
+                      - { name: deezer, label: Deezer 곡 링크, widget: string, required: false, hint: 'deezer.com에서 곡 → 공유 → 링크 복사 (예: https://www.deezer.com/track/123). SoundCloud 링크가 있으면 그쪽으로 재생해요' }
+                      - { name: soundcloud, label: SoundCloud 곡 링크 (선택), widget: string, required: false, hint: '가수·회사 공식 계정이 올린 곡만 넣어 주세요 (예: https://soundcloud.com/계정/곡). 이 곡은 전곡 재생과 음량 조절이 돼요' }
                       - { name: youtube, label: YouTube 원본 영상 (선택), widget: string, required: false }
               - { name: deezer, label: Deezer 플레이리스트 링크 (선택), widget: string, required: false, hint: '곡 목록 대신 플레이리스트 하나를 통째로 넣을 때' }
       - name: about

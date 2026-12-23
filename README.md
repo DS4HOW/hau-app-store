@@ -4,6 +4,7 @@
 구조는 공식 템플릿을 따릅니다: https://github.com/getumbrel/umbrel-community-app-store
 
 - `umbrel-app-store.yml` — 스토어 ID(`hau`)와 이름
-- `hau-homepage/` — 앱 하나 (Caddy 웹서버, 비밀값 없음)
+- `hau-homepage/` — 홈페이지 (Caddy 웹서버, 비밀값 없음)
+- `hau-dulle/` — 둘레, 친구와 쓰는 마인드맵·사진 앱 (Node, 비밀값 없음). 코드는 `app.tgz.b64.template` 에 묶여 있음
 
 이 저장소에는 토큰·비밀번호 같은 비밀값이 없어서 공개 저장소로 두어도 안전합니다.

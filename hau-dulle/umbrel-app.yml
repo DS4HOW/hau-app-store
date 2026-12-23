@@ -1,0 +1,60 @@
+manifestVersion: 1
+id: hau-dulle
+name: 둘레
+tagline: 친구 몇 명이 함께 쓰는 마인드맵·사진 공간
+category: social
+version: "0.1.0"
+port: 4738
+description: >-
+  벡터 마인드맵으로 계획을 같이 짜고, 사진을 주간·지도·앨범으로 모으고, 대화하는 공간입니다.
+  Umbrel 로그인이나 Cloudflare 인증 없이 앱 자체 로그인만 씁니다.
+
+
+  처음 설정: 앱을 열고 이 화면에 보이는 비밀번호를 '시작 코드'에 넣어 내 계정을 만드세요.
+  그다음 설정에서 친구 초대 링크를 만들어 보내면 됩니다.
+
+
+  외부 공개: Cloudflare Tunnel 앱에서 Service URL을 http://hau-dulle_web_1:8080 으로 지정하세요.
+environment:
+  - name: R2_ACCOUNT_ID
+    services:
+      - web
+    default: ""
+    note: >-
+      영상을 저장할 Cloudflare 계정 ID (32자리)
+  - name: R2_BUCKET
+    services:
+      - web
+    default: ""
+    note: >-
+      R2 버킷 이름. 이 앱만 쓰는 버킷으로 만드세요
+  - name: R2_ACCESS_KEY_ID
+    services:
+      - web
+    default: ""
+    note: >-
+      R2 API 토큰의 Access Key ID (Object Read & Write, 이 버킷만)
+  - name: R2_SECRET_ACCESS_KEY
+    services:
+      - web
+    default: ""
+    note: >-
+      R2 API 토큰의 Secret Access Key
+  - name: R2_MAX_GB
+    services:
+      - web
+    default: "9"
+    note: >-
+      영상을 모두 합쳐 이만큼만 저장합니다. R2 무료 용량은 10GB 입니다
+developer: ハウ
+website: https://kanghaesol.com
+submitter: ハウ
+submission: https://github.com/getumbrel/umbrel-community-app-store
+repo: https://github.com/DS4HOW/hau-app-store
+support: https://github.com/DS4HOW/hau-app-store/issues
+gallery: []
+releaseNotes: ""
+dependencies: []
+path: ""
+defaultUsername: ""
+deterministicPassword: true

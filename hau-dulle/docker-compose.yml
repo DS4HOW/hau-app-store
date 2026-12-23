@@ -1,0 +1,40 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: hau-dulle_web_1
+      APP_PORT: 8080
+      # Umbrel 로그인 화면 없이 앱 자체 로그인만 사용 (사용자 요청 2026-12-23)
+      PROXY_AUTH_ADD: "false"
+
+  web:
+    image: node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f
+    restart: on-failure
+    user: "1000:1000"
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PORT: "8080"
+      DATA_DIR: /data
+      MAX_GB: "200"
+      # 영상을 둘 Cloudflare R2. 값은 Umbrel 앱 설정의 환경 변수에서 넣음
+      R2_ACCOUNT_ID: ""
+      R2_BUCKET: ""
+      R2_ACCESS_KEY_ID: ""
+      R2_SECRET_ACCESS_KEY: ""
+      R2_MAX_GB: "9"
+      # 첫 계정을 만들 때 쓰는 시작 코드. Umbrel 앱 화면의 비밀번호로 보임
+      SETUP_CODE: ${APP_PASSWORD}
+    volumes:
+      - ${APP_DATA_DIR}/app.tgz.b64:/app.tgz.b64:ro
+      - ${APP_DATA_DIR}/data:/data
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - mkdir -p /tmp/app && base64 -d /app.tgz.b64 | tar xz -C /tmp/app && exec node /tmp/app/server/main.mjs

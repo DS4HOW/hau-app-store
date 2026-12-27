@@ -1,0 +1,59 @@
+manifestVersion: 1
+id: hau-ai-center
+name: AI 작업 센터
+tagline: 대화, 전사, 그림, 자동화, 비서를 한 화면에서
+icon: https://raw.githubusercontent.com/DS4HOW/hau-app-store/main/hau-ai-center/icon.svg
+category: ai
+version: "0.1.0"
+port: 7789
+storage:
+  dataRoot: data
+environment:
+  - name: ENGINE_GPU
+    services:
+      - stt
+      - image
+    default: "1"
+    options:
+      - "0"
+      - "1"
+    note: >-
+      전사와 그림이 쓸 그래픽카드 번호. 0이 첫 번째, 1이 두 번째 카드입니다. 카드가 한 장이면 자동으로 그 카드를 씁니다
+  - name: CPU_THREADS
+    services:
+      - stt
+    default: "4"
+    note: >-
+      그래픽카드가 없을 때 전사에 쓸 CPU 코어 수
+backupIgnore:
+  - data/stt/*
+  - data/speech-models/*
+  - data/image/*
+  - data/image-models/*
+description: >-
+  집 서버에서 하는 AI 일을 한 화면에 모은 앱입니다. 대화와 요약은 Ollama, 전사는 faster-whisper, 그림은 ComfyUI가 계산하고, n8n과 OpenClaw는 연결해서 씁니다.
+
+
+  처음 켜면 전사 엔진을 한 번 설치합니다. 첫 전사 때는 음성 모델도 내려받아서 오래 걸립니다.
+
+
+  그림은 그래픽카드가 있어야 켜집니다. 카드를 단 뒤 이 앱을 다시 시작하고, 상태 화면에서 그림 모델을 받으세요.
+
+
+  주의: 이 앱을 지우면 기록과 그림도 지워집니다. 파일 앱의 다운로드 > AI 작업 센터에 저장된 결과는 남습니다.
+developer: ハウ
+website: https://kanghaesol.com
+submitter: ハウ
+submission: https://github.com/DS4HOW/hau-app-store
+repo: https://github.com/DS4HOW/hau-app-store
+support: https://github.com/DS4HOW/hau-app-store/issues
+gallery: []
+releaseNotes: ""
+dependencies:
+  - ollama
+permissions:
+  - GPU
+  - STORAGE_DOWNLOADS
+path: ""
+defaultUsername: ""
+defaultPassword: ""

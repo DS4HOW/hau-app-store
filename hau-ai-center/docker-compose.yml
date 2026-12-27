@@ -1,0 +1,98 @@
+version: "3.7"
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: hau-ai-center_web_1
+      APP_PORT: 7000
+
+  # 화면과 작업 줄. 바깥 라이브러리 없이 Node만 써요.
+  web:
+    image: node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
+    restart: on-failure
+    user: "1000:1000"
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      PORT: "7000"
+      APP_VERSION: "0.1.0"
+      # umbrel 로그인을 거친 연결만 받아요. 같은 서버의 다른 앱은 키가 있는 /hook 주소만 쓸 수 있어요.
+      ALLOW_FROM: ${GATEWAY_IP:-10.21.0.1}
+      ENGINE_TOKEN: ${APP_SEED}
+      OLLAMA_URL: ${APP_OLLAMA_URL:-http://ollama_ollama_1:11434}
+      STT_URL: http://hau-ai-center_stt_1:9000
+      IMAGE_URL: http://hau-ai-center_image_1:9001
+      DATA_DIR: /data
+      UPLOADS_DIR: /uploads
+      IMAGE_MODELS_DIR: /models
+      FILES_DIR: /files
+    volumes:
+      - ${APP_DATA_DIR}/app.tgz.b64:/app.tgz.b64:ro
+      - ${APP_DATA_DIR}/data/center:/data
+      - ${APP_DATA_DIR}/data/uploads:/uploads
+      - ${APP_DATA_DIR}/data/image-models:/models
+      - ${UMBREL_ROOT}/data/storage/downloads:/files
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - mkdir -p /tmp/app && base64 -d /app.tgz.b64 | tar xz -C /tmp/app && exec node /tmp/app/server/main.mjs
+
+  # 전사 엔진 (faster-whisper). 카드가 없으면 CPU로 계산해요.
+  stt:
+    image: python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+    restart: on-failure
+    user: "1000:1000"
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /tmp
+      PORT: "9000"
+      ENGINE_TOKEN: ${APP_SEED}
+      ENGINE_GPU: "1"
+      IDLE_SECONDS: "300"
+      CPU_THREADS: "4"
+    volumes:
+      - ${APP_DATA_DIR}/app.tgz.b64:/app.tgz.b64:ro
+      - ${APP_DATA_DIR}/data/stt:/engine
+      - ${APP_DATA_DIR}/data/speech-models:/models
+      - ${APP_DATA_DIR}/data/uploads:/uploads:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - mkdir -p /tmp/app && base64 -d /app.tgz.b64 | tar xz -C /tmp/app && exec python /tmp/app/engines/stt.py
+
+  # 그림 엔진 (ComfyUI). 그래픽카드가 보일 때만 설치하고 켜져요.
+  image:
+    image: python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+    restart: on-failure
+    user: "1000:1000"
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /tmp
+      PORT: "9001"
+      ENGINE_TOKEN: ${APP_SEED}
+      ENGINE_GPU: "1"
+    volumes:
+      - ${APP_DATA_DIR}/app.tgz.b64:/app.tgz.b64:ro
+      - ${APP_DATA_DIR}/data/image:/engine
+      - ${APP_DATA_DIR}/data/image-models:/models
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - mkdir -p /tmp/app && base64 -d /app.tgz.b64 | tar xz -C /tmp/app && exec python /tmp/app/engines/image.py

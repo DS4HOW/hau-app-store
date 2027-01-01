@@ -4,7 +4,7 @@ name: AI 작업 센터
 tagline: 대화, 전사, 그림, 자동화, 비서를 한 화면에서
 icon: https://raw.githubusercontent.com/DS4HOW/hau-app-store/main/hau-ai-center/icon.svg
 category: ai
-version: "0.1.0"
+version: "0.4.0"
 port: 7789
 storage:
   dataRoot: data
@@ -13,23 +13,31 @@ environment:
     services:
       - stt
       - image
+      - train
     default: "1"
     options:
       - "0"
       - "1"
     note: >-
-      전사와 그림이 쓸 그래픽카드 번호. 0이 첫 번째, 1이 두 번째 카드입니다. 카드가 한 장이면 자동으로 그 카드를 씁니다
+      전사, 그림, 학습이 쓸 그래픽카드 번호. 0이 첫 번째, 1이 두 번째 카드입니다. 카드가 한 장이면 자동으로 그 카드를 씁니다
   - name: CPU_THREADS
     services:
       - stt
+      - voice
     default: "4"
     note: >-
-      그래픽카드가 없을 때 전사에 쓸 CPU 코어 수
+      그래픽카드가 없을 때 전사에 쓸 CPU 코어 수. 음성 비서가 듣고 말할 때도 이만큼 씁니다
 backupIgnore:
   - data/stt/*
   - data/speech-models/*
   - data/image/*
-  - data/image-models/*
+  - data/image-models/diffusion_models/*
+  - data/image-models/text_encoders/*
+  - data/image-models/vae/*
+  - data/image-models/upscale_models/*
+  - data/image-models/background_removal/*
+  - data/image-models/loras/anima-turbo-lora-v0.2.safetensors
+  - data/image-models/loras/krea2_style_reference.safetensors
 description: >-
   집 서버에서 하는 AI 일을 한 화면에 모은 앱입니다. 대화와 요약은 Ollama, 전사는 faster-whisper, 그림은 ComfyUI가 계산하고, n8n과 OpenClaw는 연결해서 씁니다.
 
@@ -37,10 +45,19 @@ description: >-
   처음 켜면 전사 엔진을 한 번 설치합니다. 첫 전사 때는 음성 모델도 내려받아서 오래 걸립니다.
 
 
-  그림은 그래픽카드가 있어야 켜집니다. 카드를 단 뒤 이 앱을 다시 시작하고, 상태 화면에서 그림 모델을 받으세요.
+  그림은 그래픽카드가 있어야 켜집니다. 카드를 단 뒤 이 앱을 다시 시작하고, 상태 화면에서 그림 모델을 받으세요. 모델은 FLUX.2 klein, Anima(애니와 일러스트), Z-Image-Turbo(사진 같은 그림), Krea 2 Turbo(개성 있는 화풍), Qwen-Image 2.1 Turbo(글자와 투명 배경) 가운데 쓸 것만 받으면 됩니다.
 
 
-  주의: 이 앱을 지우면 기록과 그림도 지워집니다. 파일 앱의 다운로드 > AI 작업 센터에 저장된 결과는 남습니다.
+  그림 화면의 프로젝트에 같은 그림체의 그림을 모으면 그 그림을 참고해서 그리거나, 그림체를 학습해서 그릴 수 있습니다. 학습도 그래픽카드가 있어야 합니다.
+
+
+  대화에는 사진, PDF, 워드, 엑셀, 파워포인트, 한글(hwpx) 파일을 붙일 수 있습니다. 파일 앱의 다운로드 > AI 작업 센터 > 넣으면 전사 폴더에 녹음을 넣으면 알아서 받아씁니다. n8n을 연결하면 작업이 끝났을 때 Discord로 휴대폰 알림을 받을 수 있습니다.
+
+
+  음성 비서는 비서 메뉴의 음성 비서에서 켭니다. 서버에 꽂은 마이크로 듣고 스피커로 대답하며, 한국어, 일본어, 영어를 알아듣습니다. 음악 재생기(yt-music)와 같은 스피커를 쓰기 때문에 그 재생기의 소리 프로그램이 켜져 있어야 합니다.
+
+
+  주의: 이 앱을 지우면 기록, 그림, 배운 그림체, 비서에게 등록한 목소리와 나만의 메모도 지워집니다. 파일 앱의 다운로드 > AI 작업 센터에 저장된 결과는 남습니다.
 developer: ハウ
 website: https://kanghaesol.com
 submitter: ハウ
@@ -48,7 +65,38 @@ submission: https://github.com/DS4HOW/hau-app-store
 repo: https://github.com/DS4HOW/hau-app-store
 support: https://github.com/DS4HOW/hau-app-store/issues
 gallery: []
-releaseNotes: ""
+releaseNotes: >-
+  음성 비서가 생겼습니다. 비서 메뉴의 음성 비서에서 켜고 내 목소리를 등록하세요. 처음 켤 때 약 500MB를 내려받습니다.
+
+
+  부르면 음악이 잠깐 작아지고, 말하는 중에 끼어들 수 있습니다. 음악 멈춤과 재생, 다음 곡, 볼륨, 날씨, 일정, 서버 상태, 타이머는 바로 처리합니다.
+
+
+  사적인 질문은 집 안의 모델만 답하고, 최신 소식과 어려운 일은 OpenClaw에서 고른 에이전트에게 맡길 수 있습니다.
+
+
+  아침 브리핑의 시각, 요일, 쉬는 날, 공휴일 쉬기를 정할 수 있습니다.
+
+
+  그림 모델을 고를 수 있습니다. Anima, Z-Image-Turbo, Krea 2 Turbo, Qwen-Image 2.1 Turbo가 늘었고, 상태 화면에서 모델마다 따로 받고 지웁니다. Anima와 Qwen-Image 2.1은 비상업용 모델입니다.
+
+
+  그림체 프로젝트: 같은 그림체의 그림을 모아 참고 그림으로 쓰거나, 그 그림체를 학습해서 그립니다.
+
+
+  대화에 사진과 파일을 붙일 수 있습니다. 사진은 그림을 볼 줄 아는 대화 모델이 있어야 읽습니다.
+
+
+  "넣으면 전사" 폴더에 녹음이나 영상을 넣으면 알아서 받아쓰고 요약합니다. 상태 화면에서 끌 수 있습니다.
+
+
+  작업이 끝나면 n8n과 Discord로 휴대폰에 알려 줍니다. 상태 화면에서 한 번 연결해야 합니다.
+
+
+  즐겨찾기와 자주 쓰는 문장이 생겼습니다.
+
+
+  그림을 2배나 4배로 키우고 배경을 지웁니다. 그래픽카드가 있어야 합니다.
 dependencies:
   - ollama
 permissions:

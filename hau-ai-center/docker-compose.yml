@@ -21,13 +21,16 @@ services:
       - no-new-privileges:true
     environment:
       PORT: "7000"
-      APP_VERSION: "0.1.0"
+      APP_VERSION: "0.4.0"
       # umbrel 로그인을 거친 연결만 받아요. 같은 서버의 다른 앱은 키가 있는 /hook 주소만 쓸 수 있어요.
       ALLOW_FROM: ${GATEWAY_IP:-10.21.0.1}
       ENGINE_TOKEN: ${APP_SEED}
       OLLAMA_URL: ${APP_OLLAMA_URL:-http://ollama_ollama_1:11434}
       STT_URL: http://hau-ai-center_stt_1:9000
       IMAGE_URL: http://hau-ai-center_image_1:9001
+      TRAIN_URL: http://hau-ai-center_train_1:9002
+      VOICE_URL: http://hau-ai-center_voice_1:9003
+      TZ: Asia/Seoul
       DATA_DIR: /data
       UPLOADS_DIR: /uploads
       IMAGE_MODELS_DIR: /models
@@ -89,10 +92,70 @@ services:
       PORT: "9001"
       ENGINE_TOKEN: ${APP_SEED}
       ENGINE_GPU: "1"
+      PROJECTS_DIR: /uploads/projects
     volumes:
       - ${APP_DATA_DIR}/app.tgz.b64:/app.tgz.b64:ro
       - ${APP_DATA_DIR}/data/image:/engine
       - ${APP_DATA_DIR}/data/image-models:/models
+      - ${APP_DATA_DIR}/data/uploads:/uploads:ro
     entrypoint: ["/bin/sh", "-c"]
     command:
       - mkdir -p /tmp/app && base64 -d /app.tgz.b64 | tar xz -C /tmp/app && exec python /tmp/app/engines/image.py
+
+  # 그림체 학습 엔진 (musubi-tuner). 처음 학습할 때만 설치하고, 학습이 끝나면 카드를 비워요.
+  train:
+    image: python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+    restart: on-failure
+    user: "1000:1000"
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /tmp
+      PORT: "9002"
+      ENGINE_DIR: /engine/style
+      ENGINE_TOKEN: ${APP_SEED}
+      ENGINE_GPU: "1"
+      PROJECTS_DIR: /uploads/projects
+    volumes:
+      - ${APP_DATA_DIR}/app.tgz.b64:/app.tgz.b64:ro
+      - ${APP_DATA_DIR}/data/image:/engine
+      - ${APP_DATA_DIR}/data/image-models:/models
+      - ${APP_DATA_DIR}/data/uploads:/uploads:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - mkdir -p /tmp/app && base64 -d /app.tgz.b64 | tar xz -C /tmp/app && exec python /tmp/app/engines/train.py
+
+  # 음성 비서의 귀와 입. 비서를 처음 켤 때만 설치해요.
+  # 마이크와 스피커는 음악 재생기가 쓰는 소리 프로그램(yt-music-pulse)을 통해서만 써요. 기계를 직접 만지지 않아요.
+  voice:
+    image: python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+    restart: on-failure
+    user: "1000:1000"
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      HOME: /tmp
+      PORT: "9003"
+      ENGINE_DIR: /engine/voice
+      ENGINE_TOKEN: ${APP_SEED}
+      PULSE_SOCKET: /pulse/native
+      CPU_THREADS: "4"
+    volumes:
+      - ${APP_DATA_DIR}/app.tgz.b64:/app.tgz.b64:ro
+      - ${APP_DATA_DIR}/data/stt:/engine
+      - /home/umbrel/yt-music/pulse:/pulse
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - mkdir -p /tmp/app && base64 -d /app.tgz.b64 | tar xz -C /tmp/app && exec python /tmp/app/engines/voice.py
